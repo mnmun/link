@@ -1,0 +1,59 @@
+{% extends "authorized.html" %}
+
+{% block authorized_body %}
+
+<h1>Links</h1>
+
+<a href="/links/new">New link</a>
+
+<br>
+<br>
+
+<div class="table-wrap">
+  <table class="table">
+    <colgroup>
+      <col class="col-edit">
+      <col class="col-id">
+      <col class="col-code">
+      <col class="col-url">
+      <col class="col-description">
+      <col class="col-expires">
+      <col class="col-clicks">
+      <col class="col-delete">
+    </colgroup>
+    <thead>
+      <tr>
+        <th></th>
+        <th>ID</th>
+        <th>Code</th>
+        <th>URL</th>
+        <th>Description</th>
+        <th>Expires</th>
+        <th>Clicks</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for link in links %}
+      <tr>
+        <td><a href="/links/{{ link.code }}/edit">Edit</a></td>
+        <td class="cell" title="{{ link.id }}">{{ link.id }}</td>
+        <td class="cell" title="{{ link.code }}">{{ link.code }}</td>
+        <td class="cell" title="{{ link.url }}">{{ link.url }}</td>
+        <td class="cell" title="{{ link.description or "" }}">{{ link.description or "" }}</td>
+        <td class="cell" title="{{ link.expires_at }}">{{ link.expires_at }}</td>
+        <td class="cell" title="{{ link.clicks }}">{{ link.clicks }}</td>
+        <td>
+          <form method="post" action="/links/{{ link.code }}/delete" style="display: inline;">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="button">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+

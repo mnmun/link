@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+
+{% block base_body %}
+
+<form method="post" action="/logout" style="float: right;">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="button">Logout</button>
+</form>
+
+<nav id="side-bar">
+  <div>
+    <ul>
+      <li>
+        <a href="/links" {% if active_page == "links" %} class="active" {% endif %} >Links</a>
+      </li>
+
+      <li>
+        <a href="/tokens" {% if active_page == "tokens" %} class="active" {% endif %} >Tokens</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<article>
+  {% block authorized_body %}
+  {% endblock %}
+</article>
+
+{% endblock %}

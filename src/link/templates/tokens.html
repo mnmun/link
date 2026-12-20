@@ -1,0 +1,51 @@
+{% extends "authorized.html" %}
+
+{% block authorized_body %}
+
+<h1>Tokens</h1>
+
+<a href="/tokens/new">New token</a>
+
+<br>
+<br>
+
+<div class="table-wrap">
+  <table class="table">
+    <colgroup>
+      <col class="col-id">
+      <col class="col-name">
+      <col class="col-created">
+      <col class="col-last-used">
+      <col class="col-delete">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Created</th>
+        <th>Last used</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for token in tokens %}
+      <tr>
+        <td class="cell" title="{{ token.id }}">{{ token.id }}</td>
+        <td class="cell" title="{{ token.name }}">{{ token.name }}</td>
+        <td class="cell" title="{{ token.created_at }}">{{ token.created_at }}</td>
+        <td class="cell" title="{{ token.last_used_at }}">{{ token.last_used_at }}</td>
+        <td>
+          <form method="post" action="/tokens/{{ token.id }}/revoke" style="display: inline;">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="button">Revoke</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}
+

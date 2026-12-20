@@ -1,0 +1,173 @@
+body {
+  font-family: sans;
+  margin: 20px;
+}
+
+.layout {
+  display: flex;
+  width: 100%;
+}
+
+.left {
+  flex: 1;
+  min-width: 0;
+}
+
+.right {
+  flex: 0 0 600px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px;
+  font: inherit;
+}
+
+.form input:read-only {
+  color: #666;
+  cursor: not-allowed;
+}
+
+.form button {
+  align-self: flex-start;
+  padding: 4px 10px;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.form-error {
+  color: #b00020;
+}
+
+#side-bar {
+  float: left;
+  width: 10em;
+}
+
+article {
+  margin-left: 10em;
+  text-align: justify;
+}
+
+code {
+  padding: 0.2em 0.4em;
+  font-family: Consolas, "Liberation Mono", monospace;
+  font-size: 85%;
+  background-color: #eeeeee;
+  border-radius: 3px;
+}
+
+nav ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+a {
+  display: inline-block;
+  color: inherit;
+}
+
+a:hover {
+  background-color: #eeeeee;
+}
+
+#side-bar a.active {
+  color: #1a5fb4;
+  font-weight: 600;
+}
+
+.button {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #eeeeee;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: inherit;
+}
+
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.table th {
+  font-weight: 600;
+}
+
+.table tbody tr:hover {
+  background-color: #eeeeee;
+}
+
+.col-edit,
+.col-delete {
+  width: 80px;
+}
+
+.col-code,
+.col-id {
+  width: 120px;
+}
+
+.col-clicks {
+  width: 70px;
+}
+
+.col-url {
+  width: 30%;
+}
+
+.col-description,
+.col-name {
+  width: auto;
+}
+
+.col-expires,
+.col-created,
+.col-last-used {
+  width: 250px;
+}
+
+.data-table td {
+  overflow-wrap: anywhere;
+}
+
+.cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

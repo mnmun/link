@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block base_body %}
+
+<div class="layout">
+  <div class="left">
+    <h1>Link</h1>
+
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <p><img src="/assets/chain.png" alt="" /></p>
+    <p><a href="https://github.com/mnmun/link">https://github.com/mnmun/link</a></p>
+  </div>
+
+  <div class="right">
+    <form method="post" action="/login" class="form">
+      <label>
+        Login
+        <input name="username" autocomplete="username" required>
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+
+      <button type="submit">Login</button>
+    </form>
+
+    {% if error %}
+    <p class="form-error" role="alert">{{ error }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

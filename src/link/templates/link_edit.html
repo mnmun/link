@@ -1,0 +1,37 @@
+{% extends "authorized.html" %}
+
+{% block authorized_body %}
+<h1>Edit link</h1>
+
+<form method="post" action="/links/{{ code }}/edit" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <label>
+    Code
+    <input name="custom_code" value="{{ link.code if link else '' }}" {% if link %} readonly {% endif %}>
+  </label>
+
+  <label>
+    URL
+    <input name="url" value="{{ link.url }}" required>
+  </label>
+
+  <label>
+    Description
+    <input name="description" value="{{ description_value }}" maxlength="1024">
+  </label>
+
+  <label>
+    Expires
+    <input type="datetime-local" name="expires_at" value="{{ expires_value }}">
+  </label>
+
+  <button type="submit">Save</button>
+</form>
+
+{% if error %}
+<p class="form-error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% endblock %}
+

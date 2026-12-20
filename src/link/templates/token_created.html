@@ -1,0 +1,14 @@
+{% extends "authorized.html" %}
+
+{% block authorized_body %}
+
+<h1>Token created</h1>
+
+<code>{{ raw_token }}</code>
+
+<p><strong>The raw token is only showing now, you won't see it again.</strong></p>
+
+<p><a href="/tokens">Back</a></p>
+
+{% endblock %}
+

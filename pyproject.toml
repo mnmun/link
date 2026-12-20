@@ -1,0 +1,51 @@
+[project]
+name = "link"
+version = "1.0.0"
+description = "simple self-hosted url shortener"
+authors = [
+  { name = "mnmun", email = "mnmnmun@proton.me" },
+]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30",
+  "psycopg2-binary>=2.9",
+  "alembic>=1.14",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.7",
+  "python-multipart>=0.0.20",
+  "argon2-cffi>=23.1",
+  "itsdangerous>=2.2",
+  "Jinja2>=3.1.6",
+]
+
+[project.scripts]
+link = "link.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["link*"]
+
+[tool.setuptools.package-data]
+link = ["templates/*.html", "static/*", "assets/*"]
+"link.migrations" = ["*.py", "*.mako", "versions/*.py"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "httpx>=0.28",
+  "aiosqlite>=0.20",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
