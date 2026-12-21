@@ -215,7 +215,7 @@
             proxyHeaders = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Trust to X-Forwarded-* (used with Caddy).";
+              description = "Trust to X-Forwarded-* (used with reverse proxy).";
             };
 
             forwardedAllowIps = lib.mkOption {
@@ -239,10 +239,16 @@
               description = "System user, that runs the service";
             };
 
+            enableCaddy = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "Enable the built-in Caddy reverse proxy";
+            };
+
             enablePostgres = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Enable local PostgreSQL service";
+              description = "Enable the built-in PostgreSQL service";
             };
 
             databaseName = lib.mkOption {
@@ -339,14 +345,14 @@
               };
             };
 
-            services.caddy = {
+            services.caddy = lib.mkIf cfg.enableCaddy {
               enable = true;
               virtualHosts.${cfg.domain}.extraConfig = ''
                 reverse_proxy 127.0.0.1:${toString cfg.port}
               '';
             };
 
-            networking.firewall.allowedTCPPorts = [
+            networking.firewall.allowedTCPPorts = lib.mkIf cfg.enableCaddy [
               80
               443
             ];
