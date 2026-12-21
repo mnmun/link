@@ -177,7 +177,7 @@
         in
         {
           options.services.link = {
-            enable = lib.mkEnableOption "link URL shortener";
+            enable = lib.mkEnableOption "simple self-hosted url shortener";
 
             domain = lib.mkOption {
               type = lib.types.str;
