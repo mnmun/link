@@ -239,6 +239,12 @@
               description = "System user, that runs the service";
             };
 
+            enablePostgres = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "Enable local PostgreSQL service";
+            };
+
             databaseName = lib.mkOption {
               type = lib.types.str;
               default = "link";
@@ -260,7 +266,7 @@
 
             users.groups.${cfg.serviceUser} = { };
 
-            services.postgresql = {
+            services.postgresql = lib.mkIf cfg.enablePostgres {
               enable = true;
               ensureDatabases = [ cfg.databaseName ];
               ensureUsers = [
@@ -278,8 +284,8 @@
 
             systemd.services.link-migrate = {
               description = "link database migrations";
-              after = [ "postgresql.service" ];
-              wants = [ "postgresql.service" ];
+              after = lib.optionals cfg.enablePostgres [ "postgresql.service" ];
+              wants = lib.optionals cfg.enablePostgres [ "postgresql.service" ];
               before = [ "link.service" ];
               wantedBy = [ "multi-user.target" ];
               serviceConfig = {
@@ -299,14 +305,8 @@
 
             systemd.services.link = {
               description = "link URL shortener";
-              after = [
-                "postgresql.service"
-                "link-migrate.service"
-              ];
-              wants = [
-                "postgresql.service"
-                "link-migrate.service"
-              ];
+              after = [ "link-migrate.service" ] ++ lib.optionals cfg.enablePostgres [ "postgresql.service" ];
+              wants = [ "link-migrate.service" ] ++ lib.optionals cfg.enablePostgres [ "postgresql.service" ];
               wantedBy = [ "multi-user.target" ];
 
               environment = {
