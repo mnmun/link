@@ -4,11 +4,9 @@
 
 A simple self-hosted URL shortener with a web interface and a REST API. Each short link can be updated after creation, and the REST API makes it easy to integrate `link` with other services.
 
-For example, https://www.mnmun.space/jVDf79L redirects to this repository.
+For example, https://www.link.mnmun.space/jVDf79L redirects to this repository.
 
 ## Web interface
-
-<p align="center"><img src="https://github.com/mnmun/link/blob/main/assets/login_page.png?raw=true" width=800></p>
 
 The web interface is used to create API tokens and to manage all existing links. Signing in to the admin panel requires the `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` environment variables. `ADMIN_USERNAME` defaults to `admin`. To generate a password hash, run `link hash-password`. See [Running](#running) for service configuration details.
 
