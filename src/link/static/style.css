@@ -80,11 +80,11 @@ nav ul {
 
 a {
   display: inline-block;
-  color: inherit;
+  color: black;
 }
 
 a:hover {
-  background-color: #eeeeee;
+  color: #1a5fb4;
 }
 
 #side-bar a.active {
