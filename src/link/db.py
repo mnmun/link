@@ -2,16 +2,23 @@ from functools import lru_cache
 
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 from link.settings import get_settings
 
 
 def _engine_kwargs(url: str) -> dict:
     kwargs = {"pool_pre_ping": True}
+    parsed = make_url(url)
+    backend = parsed.get_backend_name()
 
-    if make_url(url).get_backend_name() == "postgresql":
+    if backend == "postgresql":
         kwargs["pool_size"] = 10
         kwargs["max_overflow"] = 5
+    elif backend == "sqlite":
+        kwargs["connect_args"] = {"check_same_thread": False}
+        if parsed.database in (None, "", ":memory:"):
+            kwargs["poolclass"] = StaticPool
 
     return kwargs
 
