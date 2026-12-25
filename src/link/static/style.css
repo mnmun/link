@@ -97,14 +97,14 @@ a:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: black;
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .button:hover {
-  background-color: #eeeeee;
+  color: #1a5fb4;
 }
 
 .table-wrap {
