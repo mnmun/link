@@ -9,22 +9,22 @@
 
   <label>
     Code
-    <input name="custom_code">
+    <input name="custom_code" value="{{ custom_code if custom_code else '' }}">
   </label>
 
   <label>
     URL
-    <input name="url" required>
+    <input name="url" value="{{ url }}" required>
   </label>
 
   <label>
     Description
-    <input name="description" maxlength="1024">
+    <input name="description" value="{{ description }}" maxlength="1024">
   </label>
 
   <label>
     Expires
-    <input type="datetime-local" name="expires_at">
+    <input type="datetime-local" value="{{ expires_at }}" name="expires_at">
   </label>
 
   <button type="submit">Submit</button>

@@ -223,11 +223,13 @@ async def create_link(
 
         return templates.TemplateResponse(
             request,
-            "links.html",
+            "link_new.html",
             _add_context(
                 request,
                 active_page="links",
-                description_value=description,
+                custom_code=custom_code,
+                url=url,
+                description=description,
                 expires_value=str(form.get("expires_at", "")),
                 error=str(exc),
             ),
@@ -424,10 +426,11 @@ async def create_token(
     if not name or len(name) > 64:
         return templates.TemplateResponse(
             request,
-            "tokens.html",
+            "token_new.html",
             _add_context(
                 request,
                 active_page="tokens",
+                name=name,
                 error="name must be 1-64 chars",
             ),
             status_code=400,
@@ -439,7 +442,10 @@ async def create_token(
         return templates.TemplateResponse(
             request,
             "token_new.html",
-            _add_context(request, error=str(exc)),
+            _add_context(
+                request,
+                error=str(exc),
+            ),
             status_code=400,
         )
 
