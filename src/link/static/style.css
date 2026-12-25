@@ -152,7 +152,8 @@ a:hover {
 }
 
 .col-description,
-.col-name {
+.col-name,
+.col-token {
   width: auto;
 }
 

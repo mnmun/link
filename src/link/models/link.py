@@ -9,7 +9,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from link.validators import validate_description, validate_url
 from .base import Base
@@ -32,6 +32,7 @@ class Link(Base):
     owner_token_id: Mapped[int | None] = mapped_column(
         ForeignKey("tokens.id", ondelete="SET NULL"), nullable=True
     )
+    owner_token = relationship("Token", lazy="selectin")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

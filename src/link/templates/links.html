@@ -16,6 +16,7 @@
       <col class="col-id">
       <col class="col-code">
       <col class="col-url">
+      <col class="col-token">
       <col class="col-description">
       <col class="col-expires">
       <col class="col-clicks">
@@ -27,6 +28,7 @@
         <th>ID</th>
         <th>Code</th>
         <th>URL</th>
+        <th>Owner token</th>
         <th>Description</th>
         <th>Expires</th>
         <th>Clicks</th>
@@ -44,6 +46,7 @@
         <td class="cell" title="{{ link.url }}">
           <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
         </td>
+        <td class="cell" title="{{ link.owner_token.name if link.owner_token else "None" }}">{{ link.owner_token.name if link.owner_token else "None" }}</td>
         <td class="cell" title="{{ link.description or "" }}">{{ link.description or "" }}</td>
         <td class="cell" title="{{ link.expires_at }}">{{ link.expires_at }}</td>
         <td class="cell" title="{{ link.clicks }}">{{ link.clicks }}</td>
