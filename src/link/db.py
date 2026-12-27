@@ -25,7 +25,7 @@ def _engine_kwargs(url: str) -> dict:
 
 @lru_cache
 def get_engine():
-    url = get_settings().database_url
+    url = get_settings().require_database_url()
     return create_async_engine(url, **_engine_kwargs(url))
 
 

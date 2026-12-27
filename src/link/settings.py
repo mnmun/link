@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     log_level: Literal["debug", "info", "warning", "error", "critical"] = "info"
 
-    database_url: str = "postgresql+asyncpg://link:link@127.0.0.1:5432/link"
+    database_url: str = ""
 
     secret_key: str = ""
 
@@ -34,6 +34,12 @@ class Settings(BaseSettings):
 
     admin_username: str = ""
     admin_password_hash: str = ""
+
+    def require_database_url(self) -> str:
+        if not self.database_url:
+            raise RuntimeError("DATABASE_URL is required to run the server.")
+
+        return self.database_url
 
     def require_secret_key(self) -> str:
         if not self.secret_key:

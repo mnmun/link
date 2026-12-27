@@ -6,7 +6,7 @@ from link.settings import get_settings
 from link.models import Base
 
 alembic_config = context.config
-alembic_config.set_main_option("sqlalchemy.url", get_settings().database_url)
+alembic_config.set_main_option("sqlalchemy.url", get_settings().require_database_url())
 target_metadata = Base.metadata
 
 

@@ -19,6 +19,7 @@ def cmd_migrate() -> None:
 def cmd_serve() -> None:
     try:
         settings = get_settings()
+        settings.require_database_url()
         settings.require_admin_username()
         settings.require_admin_password_hash()
         settings.require_secret_key()
