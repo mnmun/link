@@ -72,6 +72,20 @@ async def create_link(
     return schemas.link.Return.from_link(link)
 
 
+@router.get("/links/{code}", response_model=schemas.link.Return)
+async def get_link(
+    code: str,
+    actor: actors.Token = Depends(_require_token),
+    session: AsyncSession = Depends(get_session),
+):
+    link = await services.borrow_link(session, code, actor)
+
+    if link is None:
+        raise HTTPException(404, "not found")
+
+    return schemas.link.Return.from_link(link)
+
+
 @router.get("/links", response_model=list[schemas.link.Return])
 async def list_links(
     limit: int = Query(20, ge=1, le=100),

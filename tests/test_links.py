@@ -223,7 +223,7 @@ async def test_public_redirect_without_auth(env):
     assert resolved.headers["cache-control"] == "no-store"
     assert resolved.status_code == 302
 
-    assert (await client.get(f"/api/links/{created_code}")).status_code == 405
+    assert (await client.get(f"/api/links/{created_code}")).status_code == 401
 
     listed = await client.get("/api/links", headers=token_bearer(raw))
     item = next(item for item in listed.json() if item["code"] == created_code)
