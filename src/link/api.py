@@ -20,7 +20,7 @@ router = APIRouter(prefix=get_settings().api_prefix, tags=["links"])
 logger = logging.getLogger(__name__)
 
 
-async def require_actor(
+async def _require_token(
     request: Request, session: AsyncSession = Depends(get_session)
 ) -> actors.Token:
     actor, blocked = await identify_actor(request, session)
@@ -44,7 +44,7 @@ async def require_actor(
 )
 async def create_link(
     data: schemas.link.Create,
-    actor: actors.Token = Depends(require_actor),
+    actor: actors.Token = Depends(_require_token),
     session: AsyncSession = Depends(get_session),
 ):
     try:
@@ -76,7 +76,7 @@ async def create_link(
 async def list_links(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    actor: actors.Token = Depends(require_actor),
+    actor: actors.Token = Depends(_require_token),
     session: AsyncSession = Depends(get_session),
 ):
     links = await services.list_links(session, actor, limit, offset)
@@ -87,7 +87,7 @@ async def list_links(
 async def update_link(
     code: str,
     data: schemas.link.Update,
-    actor: actors.Token = Depends(require_actor),
+    actor: actors.Token = Depends(_require_token),
     session: AsyncSession = Depends(get_session),
 ):
     link = await services.borrow_link(session, code, actor)
@@ -118,7 +118,7 @@ async def update_link(
 @router.delete("/links/{code}", status_code=204)
 async def delete_link(
     code: str,
-    actor: actors.Token = Depends(require_actor),
+    actor: actors.Token = Depends(_require_token),
     session: AsyncSession = Depends(get_session),
 ):
     link = await services.borrow_link(session, code, actor)
