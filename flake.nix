@@ -174,6 +174,9 @@
         let
           cfg = config.services.link;
           linkPkg = self.packages.${pkgs.system}.default;
+          postgresEnv = lib.optionalAttrs cfg.postgres.enable {
+            DATABASE_URL = "postgresql+asyncpg://${cfg.postgres.databaseUser}@/${cfg.postgres.databaseName}?host=/run/postgresql";
+          };
         in
         {
           options.services.link = {
@@ -194,7 +197,7 @@
             environmentFile = lib.mkOption {
               type = lib.types.path;
               default = "/etc/link/env";
-              description = "Env-file with SECRET_KEY, ADMIN_PASSWORD_HASH and DATABASE_URL.";
+              description = "Env-file with SECRET_KEY, ADMIN_USERNAME, ADMIN_PASSWORD_HASH (and DATABASE_URL if postgres.enable = false).";
             };
 
             port = lib.mkOption {
@@ -245,20 +248,24 @@
               description = "Enable the built-in Caddy reverse proxy";
             };
 
-            enablePostgres = lib.mkOption {
-              type = lib.types.bool;
-              default = true;
-              description = "Enable the built-in PostgreSQL service";
-            };
+            postgres = {
+              enable = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = "Enable the built-in PostgreSQL service";
+              };
 
-            databaseName = lib.mkOption {
-              type = lib.types.str;
-              default = "link";
-            };
+              databaseName = lib.mkOption {
+                type = lib.types.str;
+                default = "link";
+                description = "PostgreSQL database name.";
+              };
 
-            databaseUser = lib.mkOption {
-              type = lib.types.str;
-              default = "link";
+              databaseUser = lib.mkOption {
+                type = lib.types.str;
+                default = "link";
+                description = "PostgreSQL database user.";
+              };
             };
           };
 
@@ -272,12 +279,12 @@
 
             users.groups.${cfg.serviceUser} = { };
 
-            services.postgresql = lib.mkIf cfg.enablePostgres {
+            services.postgresql = lib.mkIf cfg.postgres.enable {
               enable = true;
-              ensureDatabases = [ cfg.databaseName ];
+              ensureDatabases = [ cfg.postgres.databaseName ];
               ensureUsers = [
                 {
-                  name = cfg.databaseUser;
+                  name = cfg.postgres.databaseUser;
                   ensureDBOwnership = true;
                 }
               ];
@@ -290,10 +297,13 @@
 
             systemd.services.link-migrate = {
               description = "link database migrations";
-              after = lib.optionals cfg.enablePostgres [ "postgresql.service" ];
-              wants = lib.optionals cfg.enablePostgres [ "postgresql.service" ];
+              after = lib.optionals cfg.postgres.enable [ "postgresql.service" ];
+              wants = lib.optionals cfg.postgres.enable [ "postgresql.service" ];
               before = [ "link.service" ];
               wantedBy = [ "multi-user.target" ];
+
+              environment = postgresEnv;
+
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
@@ -310,9 +320,9 @@
             };
 
             systemd.services.link = {
-              description = "link URL shortener";
-              after = [ "link-migrate.service" ] ++ lib.optionals cfg.enablePostgres [ "postgresql.service" ];
-              wants = [ "link-migrate.service" ] ++ lib.optionals cfg.enablePostgres [ "postgresql.service" ];
+              description = "simple self-hosted url shortener";
+              after = [ "link-migrate.service" ] ++ lib.optionals cfg.postgres.enable [ "postgresql.service" ];
+              wants = [ "link-migrate.service" ] ++ lib.optionals cfg.postgres.enable [ "postgresql.service" ];
               wantedBy = [ "multi-user.target" ];
 
               environment = {
@@ -325,7 +335,8 @@
                 LOGIN_MAX_ATTEMPTS = toString cfg.loginMaxAttempts;
                 LOGIN_WINDOW_SECONDS = toString cfg.loginWindowSeconds;
                 ADMIN_USERNAME = cfg.adminUsername;
-              };
+              }
+              // postgresEnv;
 
               serviceConfig = {
                 Type = "simple";
