@@ -10,12 +10,15 @@ from link.models.token import Token
 from tests.conftest import add_token, admin_cookie, token_bearer
 
 
-async def test_admin_login_sets_session(env):
+async def test_admin_login(env):
     client, _, settings = env
 
     response = await client.post(
         "/login",
-        data={"username": "admin", "password": "password"},
+        data={
+            "username": "admin",
+            "password": "password",
+        },
         follow_redirects=False,
     )
     assert response.status_code == 303
@@ -27,7 +30,11 @@ async def test_admin_login_wrong_password(env):
     client, _, _ = env
 
     response = await client.post(
-        "/login", data={"username": "admin", "password": "bad"}
+        "/login",
+        data={
+            "username": "admin",
+            "password": "bad",
+        },
     )
     assert response.status_code == 401
 
@@ -37,7 +44,11 @@ async def test_web_form_requires_csrf(env):
     admin_cookie(client, csrf="right")
 
     response = await client.post(
-        "/links/new", data={"csrf": "wrong", "url": "https://example.com"}
+        "/links/new",
+        data={
+            "csrf": "wrong",
+            "url": "https://example.com",
+        },
     )
     assert response.status_code == 403
 
@@ -54,13 +65,16 @@ async def test_bearer_token_auth(env):
     client, maker, _ = env
     _, raw = await add_token(maker)
 
-    response = await client.get("/api/links", headers=token_bearer(raw))
+    response = await client.get(
+        "/api/links",
+        headers=token_bearer(raw),
+    )
     assert response.status_code == 200
 
 
 async def test_revoked_token_rejected(env):
     client, maker, _ = env
-    token_id, raw = await add_token(maker)
+    token_id, token_raw = await add_token(maker)
 
     async with maker() as session:
         token = await session.get(Token, token_id)
@@ -68,7 +82,10 @@ async def test_revoked_token_rejected(env):
 
         await session.commit()
 
-    response = await client.get("/api/links", headers=token_bearer(raw))
+    response = await client.get(
+        "/api/links",
+        headers=token_bearer(token_raw),
+    )
     assert response.status_code == 401
 
 
@@ -80,36 +97,61 @@ async def test_login_rate_limited(env, monkeypatch):
     ratelimit.reset()
 
     for _ in range(2):
-        await client.post("/login", data={"username": "admin", "password": "bad"})
+        await client.post(
+            "/login",
+            data={
+                "username": "admin",
+                "password": "bad",
+            },
+        )
 
-    blocked = await client.post("/login", data={"username": "admin", "password": "bad"})
+    blocked = await client.post(
+        "/login",
+        data={
+            "username": "admin",
+            "password": "bad",
+        },
+    )
     assert blocked.status_code == 429
 
-    _, raw = await add_token(maker)
-    api = await client.get("/api/links", headers=token_bearer(raw))
-    assert api.status_code == 429
+    _, token = await add_token(maker)
+    response = await client.get(
+        "/api/links",
+        headers=token_bearer(token),
+    )
+    assert response.status_code == 429
 
 
-async def test_api_bearer_rate_limited(env, monkeypatch):
+async def test_token_rate_limited(env, monkeypatch):
     client, maker, settings = env
-    _, raw = await add_token(maker)
+    _, token = await add_token(maker)
 
     monkeypatch.setattr(settings, "login_max_attempts", 2)
     monkeypatch.setattr(settings, "login_window_seconds", 900)
     ratelimit.reset()
 
     for _ in range(2):
-        response = await client.get("/api/links", headers=token_bearer("bad-token"))
+        response = await client.get(
+            "/api/links",
+            headers=token_bearer("bad-token"),
+        )
         assert response.status_code == 401
 
-    blocked = await client.get("/api/links", headers=token_bearer(raw))
-    assert blocked.status_code == 429
-    assert blocked.json() == {"detail": "too many attempts"}
-
-    login = await client.post(
-        "/login", data={"username": "admin", "password": "password"}
+    response = await client.get(
+        "/api/links",
+        headers=token_bearer(token),
     )
-    assert login.status_code == 429
+    assert response.status_code == 429
+    assert response.json() == {"detail": "too many attempts"}
+
+    response = await client.post(
+        "/login",
+        data={
+            "username": "admin",
+            "password": "password",
+        },
+    )
+    assert response.status_code == 429
 
 
 def test_server_requires_admin_username(monkeypatch):
