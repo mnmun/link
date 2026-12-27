@@ -11,6 +11,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from link import ratelimit, security, services
+from link.models import Token
 from link.settings import get_settings
 from link.actors import Admin
 from link.db import get_session
@@ -285,6 +286,8 @@ async def edit_link(
         link.expires_at.strftime("%Y-%m-%dT%H:%M") if link.expires_at else ""
     )
 
+    tokens = await services.list_tokens(session)
+
     return templates.TemplateResponse(
         request,
         "link_edit.html",
@@ -295,6 +298,7 @@ async def edit_link(
             link=link,
             description_value=link.description,
             expires_value=expires_value,
+            tokens=tokens,
             error=None,
         ),
     )
@@ -325,12 +329,28 @@ async def save_link(
     form = await request.form()
     _check_csrf(str(form.get("csrf", "")), _get_csrf(request))
 
+    tokens = await services.list_tokens(session)
+
     url = str(form.get("url", ""))
     description = str(form.get("description", ""))
     expires_raw = str(form.get("expires_at", "")) or None
+    owner_token_id_raw = str(form.get("owner_token", "")) or None
 
     try:
         expires_at = _parse_datetime(expires_raw)
+
+        if owner_token_id_raw:
+            try:
+                owner_token_id = int(owner_token_id_raw)
+            except ValueError:
+                raise ValueError(
+                    f"invalid owner token id: {owner_token_id_raw!r}"
+                ) from None
+
+            if await session.get(Token, owner_token_id) is None:
+                raise ValueError(f"unknown token id: {owner_token_id}")
+        else:
+            owner_token_id = None
 
         link.apply_update(
             url=url,
@@ -338,6 +358,8 @@ async def save_link(
             description_set=True,
             expires_at=expires_at,
             expires_set=True,
+            owner_token_id=owner_token_id,
+            owner_token_id_set=True,
         )
     except ValueError as exc:
         return templates.TemplateResponse(
@@ -350,6 +372,7 @@ async def save_link(
                 link=link,
                 description_value=description,
                 expires_value=str(form.get("expires_at", "")),
+                tokens=tokens,
                 error=str(exc),
             ),
             status_code=400,
@@ -400,7 +423,7 @@ async def tokens_page(
     actor: Admin = Depends(_require_admin),
     session: AsyncSession = Depends(get_session),
 ):
-    tokens = await services.list_tokens(session, limit=100, offset=0)
+    tokens = await services.list_tokens(session)
 
     return templates.TemplateResponse(
         request,
@@ -437,6 +460,7 @@ async def create_token(
     form = await request.form()
     _check_csrf(str(form.get("csrf", "")), _get_csrf(request))
 
+    # TODO add validate_name()
     name = str(form.get("name", "")).strip()
 
     if not name or len(name) > 64:

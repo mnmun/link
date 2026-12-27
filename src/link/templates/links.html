@@ -46,7 +46,8 @@
         <td class="cell" title="{{ link.url }}">
           <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
         </td>
-        <td class="cell" title="{{ link.owner_token.name if link.owner_token else "None" }}">{{ link.owner_token.name if link.owner_token else "None" }}</td>
+        {% set owner_name = link.owner_token.name if link.owner_token else "None" %}
+        <td class="cell {% if link.owner_token and link.owner_token.revoked_at is not none %}token-revoked{% endif %}" title="{{ owner_name }}">{{ owner_name }}</td>
         <td class="cell" title="{{ link.description or "" }}">{{ link.description or "" }}</td>
         <td class="cell" title="{{ link.expires_at }}">{{ link.expires_at }}</td>
         <td class="cell" title="{{ link.clicks }}">{{ link.clicks }}</td>

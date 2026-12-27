@@ -63,6 +63,8 @@ class Link(Base):
         description_set: bool = False,
         expires_at: datetime | None = None,
         expires_set: bool = False,
+        owner_token_id: int | None = None,
+        owner_token_id_set: bool = False,
     ) -> None:
         if url is not None:
             self.url = validate_url(url)
@@ -72,3 +74,6 @@ class Link(Base):
 
         if expires_set:
             self.expires_at = expires_at
+
+        if owner_token_id_set:
+            self.owner_token_id = owner_token_id

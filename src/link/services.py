@@ -192,16 +192,12 @@ async def list_links(
     return list(items)
 
 
-async def list_tokens(
-    session: AsyncSession, limit: int = 100, offset: int = 0
-) -> list[Token]:
+async def list_tokens(session: AsyncSession) -> list[Token]:
     items = (
         await session.scalars(
             select(Token)
-            .where(Token.revoked_at == None)
+            .where(Token.revoked_at.is_(None))
             .order_by(Token.created_at.desc())
-            .limit(limit)
-            .offset(offset)
         )
     ).all()
 
