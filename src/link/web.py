@@ -1,13 +1,15 @@
 import hmac
 import logging
+
+from http import HTTPStatus
 from datetime import datetime, timezone
+from pathlib import Path
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from pathlib import Path
 from link import ratelimit, security, services
 from link.settings import get_settings
 from link.actors import Admin
@@ -47,8 +49,12 @@ def _parse_datetime(value: str | None) -> datetime | None:
     return dt
 
 
-def _add_context(request: Request, **extra):
+def _csrf_context(request: Request, **extra):
     return {"request": request, "csrf": _get_csrf(request), **extra}
+
+
+def _context(request: Request, **extra):
+    return {"request": request, **extra}
 
 
 class AdminRequired(Exception):
@@ -78,14 +84,18 @@ async def index_page(
         return RedirectResponse("/links", status_code=303)
 
     return templates.TemplateResponse(
-        request, "index.html", {"request": request, "error": None}
+        request,
+        "index.html",
+        _context(
+            request,
+            error=None,
+        ),
     )
 
 
 @router.get("/login")
 async def redirect_to_index(request: Request):
-    response = RedirectResponse("/", status_code=303)
-    return response
+    return RedirectResponse("/", status_code=303)
 
 
 @router.post("/login")
@@ -114,7 +124,10 @@ async def login(
         return templates.TemplateResponse(
             request,
             "index.html",
-            {"request": request, "error": "Too many attempts"},
+            _context(
+                request,
+                error="Too many attempts",
+            ),
             status_code=429,
         )
 
@@ -127,7 +140,10 @@ async def login(
         return templates.TemplateResponse(
             request,
             "index.html",
-            {"request": request, "error": "Invalid credentials"},
+            _context(
+                request,
+                error="Invalid credentials",
+            ),
             status_code=401,
         )
 
@@ -172,7 +188,7 @@ async def index(
     return templates.TemplateResponse(
         request,
         "links.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="links",
             links=links,
@@ -188,7 +204,7 @@ async def create_link_page(
     return templates.TemplateResponse(
         request,
         "link_new.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="links",
         ),
@@ -224,7 +240,7 @@ async def create_link(
         return templates.TemplateResponse(
             request,
             "link_new.html",
-            _add_context(
+            _csrf_context(
                 request,
                 active_page="links",
                 custom_code=custom_code,
@@ -257,11 +273,11 @@ async def edit_link(
         return templates.TemplateResponse(
             request,
             "error.html",
-            {
-                "request": request,
-                "code": code,
-                "status": HTTPStatus(code).description,
-            },
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
             status_code=code,
         )
 
@@ -272,7 +288,7 @@ async def edit_link(
     return templates.TemplateResponse(
         request,
         "link_edit.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="links",
             code=code,
@@ -285,7 +301,7 @@ async def edit_link(
 
 
 @router.post("/links/{code}/edit")
-async def update_link(
+async def save_link(
     code: str,
     request: Request,
     actor: Admin = Depends(_require_admin),
@@ -298,11 +314,11 @@ async def update_link(
         return templates.TemplateResponse(
             request,
             "error.html",
-            {
-                "request": request,
-                "code": code,
-                "status": HTTPStatus(code).description,
-            },
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
             status_code=code,
         )
 
@@ -327,7 +343,7 @@ async def update_link(
         return templates.TemplateResponse(
             request,
             "link_edit.html",
-            _add_context(
+            _csrf_context(
                 request,
                 active_page="links",
                 code=code,
@@ -360,11 +376,11 @@ async def delete_link(
         return templates.TemplateResponse(
             request,
             "error.html",
-            {
-                "request": request,
-                "code": code,
-                "status": HTTPStatus(code).description,
-            },
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
             status_code=code,
         )
 
@@ -389,7 +405,7 @@ async def tokens_page(
     return templates.TemplateResponse(
         request,
         "tokens.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="tokens",
             tokens=tokens,
@@ -405,7 +421,7 @@ async def create_token_page(
     return templates.TemplateResponse(
         request,
         "token_new.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="tokens",
         ),
@@ -427,7 +443,7 @@ async def create_token(
         return templates.TemplateResponse(
             request,
             "token_new.html",
-            _add_context(
+            _csrf_context(
                 request,
                 active_page="tokens",
                 name=name,
@@ -442,7 +458,7 @@ async def create_token(
         return templates.TemplateResponse(
             request,
             "token_new.html",
-            _add_context(
+            _csrf_context(
                 request,
                 error=str(exc),
             ),
@@ -456,7 +472,7 @@ async def create_token(
     return templates.TemplateResponse(
         request,
         "token_created.html",
-        _add_context(
+        _csrf_context(
             request,
             active_page="tokens",
             token=token,
@@ -482,11 +498,11 @@ async def revoke_token(
         return templates.TemplateResponse(
             request,
             "error.html",
-            {
-                "request": request,
-                "code": code,
-                "status": HTTPStatus(code).description,
-            },
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
             status_code=code,
         )
 
