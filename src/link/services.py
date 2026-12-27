@@ -157,6 +157,17 @@ async def borrow_link(
     return await session.scalar(statement)
 
 
+async def borrow_token(
+    session: AsyncSession, token_id: int, actor: actors.Admin
+) -> Token | None:
+    if not isinstance(actor, actors.Admin):
+        raise TypeError("admin actor required")
+
+    statement = select(Token).where(Token.id == token_id, Token.revoked_at.is_(None))
+
+    return await session.scalar(statement)
+
+
 async def list_links(
     session: AsyncSession,
     actor: actors.Kind,

@@ -22,3 +22,11 @@ class Token(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+    def apply_update(
+        self,
+        *,
+        name: str | None = None,
+    ):
+        if name is not None:
+            self.name = name

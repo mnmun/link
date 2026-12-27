@@ -481,6 +481,107 @@ async def create_token(
     )
 
 
+@router.get("/tokens/{token_id}/edit")
+async def edit_token(
+    token_id: int,
+    request: Request,
+    actor: Admin = Depends(_require_admin),
+    session: AsyncSession = Depends(get_session),
+):
+    token = await services.borrow_token(session, token_id, actor)
+
+    if token is None:
+        code = 404
+        return templates.TemplateResponse(
+            request,
+            "error.html",
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
+            status_code=code,
+        )
+
+    return templates.TemplateResponse(
+        request,
+        "token_edit.html",
+        _csrf_context(
+            request,
+            active_page="tokens",
+            id=token.id,
+            name=token.name,
+        ),
+    )
+
+
+@router.post("/tokens/{token_id}/edit")
+async def save_token(
+    token_id: int,
+    request: Request,
+    actor: Admin = Depends(_require_admin),
+    session: AsyncSession = Depends(get_session),
+):
+    token = await services.borrow_token(session, token_id, actor)
+
+    if token is None:
+        code = 404
+        return templates.TemplateResponse(
+            request,
+            "error.html",
+            _context(
+                request,
+                code=code,
+                status=HTTPStatus(code).description,
+            ),
+            status_code=code,
+        )
+
+    form = await request.form()
+    _check_csrf(str(form.get("csrf", "")), _get_csrf(request))
+
+    # TODO add validate_name()
+    name = str(form.get("name", "")).strip()
+
+    if not name or len(name) > 64:
+        return templates.TemplateResponse(
+            request,
+            "token_edit.html",
+            _csrf_context(
+                request,
+                active_page="tokens",
+                id=token.id,
+                name=name,
+                error="name must be 1-64 chars",
+            ),
+            status_code=400,
+        )
+
+    try:
+        token.apply_update(
+            name=name,
+        )
+    except ValueError as exc:
+        return templates.TemplateResponse(
+            request,
+            "token_edit.html",
+            _csrf_context(
+                request,
+                active_page="tokens",
+                id=token.id,
+                name=name,
+                error=str(exc),
+            ),
+            status_code=400,
+        )
+
+    await session.commit()
+    await session.refresh(token)
+
+    logger.info("token updated name=%s actor=admin", name)
+    return RedirectResponse("/tokens", status_code=303)
+
+
 @router.post("/tokens/{token_id}/revoke")
 async def revoke_token(
     token_id: int,

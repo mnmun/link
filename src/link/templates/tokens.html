@@ -12,6 +12,7 @@
 <div class="table-wrap">
   <table class="table">
     <colgroup>
+      <col class="col-edit">
       <col class="col-id">
       <col class="col-name">
       <col class="col-created">
@@ -20,6 +21,7 @@
     </colgroup>
     <thead>
       <tr>
+        <th></th>
         <th>ID</th>
         <th>Name</th>
         <th>Created</th>
@@ -30,6 +32,7 @@
     <tbody>
       {% for token in tokens %}
       <tr>
+        <td><a href="/tokens/{{ token.id }}/edit">Edit</a></td>
         <td class="cell" title="{{ token.id }}">{{ token.id }}</td>
         <td class="cell" title="{{ token.name }}">{{ token.name }}</td>
         <td class="cell" title="{{ token.created_at }}">{{ token.created_at }}</td>

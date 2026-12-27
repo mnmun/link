@@ -1,0 +1,22 @@
+{% extends "authorized.html" %}
+
+{% block authorized_body %}
+
+<h1>Edit token</h1>
+
+<form method="post" action="/tokens/{{ id }}/edit" class="form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  <label>
+    Name
+    <input name="name" value="{{ name }}">
+  </label>
+
+  <button type="submit">Save</button>
+</form>
+
+{% if error %}
+<p class="form-error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% endblock %}
