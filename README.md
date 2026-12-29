@@ -4,7 +4,7 @@
 
 A simple self-hosted URL shortener with a web interface and a REST API. Each short link can be updated after creation, and the REST API makes it easy to integrate `link` with other services.
 
-For example, https://www.link.mnmun.space/jVDf79L redirects to this repository.
+To learn more about why `link` was created and whether it suits your needs, see [here](https://www.link.mnmun.space/M0hTtb0).
 
 Deployed using [`catch`](https://github.com/mnmun/catch).
 
@@ -195,6 +195,8 @@ Common error responses:
 
 ## Running
 
+The `link` service stores its data in a relational database using SQLAlchemy (async), with schema migrations managed by Alembic. Normal runs (`link serve`) use PostgreSQL, while debug mode (`link debug`) uses a temporary in-memory SQLite database.
+
 ### Debug
 
 Running the service in debug mode requires no prior setup and can be started with the `debug` argument:
@@ -203,18 +205,18 @@ Running the service in debug mode requires no prior setup and can be started wit
 link debug
 ```
 
-The debug server listens on `http://127.0.0.1:8000` by default (the port can be changed with `PORT`). In debug mode, an in-memory SQLite database is used, so data is not preserved between restarts.
+The debug server listens on `http://127.0.0.1:8000` by default (the port can be changed with `PORT`). Debug mode always uses an in-memory SQLite database (`DATABASE_URL` is ignored) and creates tables automatically on startup, so no external database server or `link migrate` step is needed. Data is not preserved between restarts.
 
-To sign in to web interface use `admin` as both the username and password (unless `ADMIN_USERNAME` or `ADMIN_PASSWORD_HASH` are set).
+To sign in to the web interface, use `admin` as both the username and password (unless `ADMIN_USERNAME` or `ADMIN_PASSWORD_HASH` are set).
 
 ### Manually
 
-To run the service in normal mode, you must set four required environment variables:
+To run the service in normal mode, you need a running PostgreSQL server (set up and started by you, either locally or on another host) with a database and user for `link`. You must set four required environment variables:
 
 1. `SECRET_KEY` - secret key used to sign admin session cookies (generate with `openssl rand -hex 32`);
 2. `ADMIN_USERNAME` - admin username for signing in to the web interface;
 3. `ADMIN_PASSWORD_HASH` - admin password hash for signing in to the web interface (generate with `link hash-password`);
-4. `DATABASE_URL` - database connection URL.
+4. `DATABASE_URL` - PostgreSQL connection URL in SQLAlchemy async format using the `asyncpg` driver (for example, `postgresql+asyncpg://link:password@localhost:5432/link` over TCP or `postgresql+asyncpg://link@/link?host=/run/postgresql` for a local Unix socket).
 
 An example of all supported environment variables with descriptions is provided in [env.example](env.example).
 
@@ -227,7 +229,7 @@ link serve
 
 ### NixOS
 
-The NixOS module that provides `services.link` greatly simplifies configuring and running the `link` service.
+The NixOS module that provides `services.link` greatly simplifies configuring and running the `link` service. Keep in mind that the `link` NixOS module relies on **systemd** for process supervision, pre-start database migrations, and state directory setup. It **will not work** on non-systemd systems or standalone Nix installations outside NixOS.
 
 1. Create `/etc/link/env`:
 
@@ -242,9 +244,9 @@ SECRET_KEY='some_secret_key'
 ADMIN_PASSWORD_HASH='$argon2id$v=19$m=65536,t=3,p=4$...'
 ```
 
-By default, the NixOS service enables the built-in PostgreSQL database and sets `DATABASE_URL` automatically. If you do not plan to use the built-in database, set `services.link.postgres.enable = false` and provide `DATABASE_URL` in `/etc/link/env` by yourself.
+By default (`services.link.postgres.enable = true`), PostgreSQL is set up automatically: the module enables the PostgreSQL service, creates the database and user (`link` by default, configurable via `services.link.postgres.databaseName` and `services.link.postgres.databaseUser`), sets `DATABASE_URL` to connect over the local Unix socket, and applies database migrations before starting the service. No database credentials are needed in `/etc/link/env`.
 
-Setting up the `ADMIN_USERNAME` is done using the `services.link.adminUsername` option, which default to `admin`.
+If you prefer to use an external PostgreSQL server, set `services.link.postgres.enable = false` and provide `DATABASE_URL` in `/etc/link/env` yourself. Migrations will still be applied automatically before the service starts.
 
 For information on generating the values, see [here](#manually).
 
@@ -270,19 +272,64 @@ nixosConfigurations = {
 
 4. Enable and configure the service:
 
-```nix
-services = {
-  link = {
-    enable = true;
-    domain = "www.example.com";
-  };
-};
-```
-
 > [!NOTE]
 > With the default `httpsOnly = true` setting, Bearer-token API requests are accepted only over HTTPS. The admin session cookie is also marked `Secure`, so browsers will not send it over plain HTTP. For local testing without TLS, set `httpsOnly = false`.
 
-The configuration above is the minimum required. See [flake.nix](flake.nix) for all available options.
+```nix
+services = {
+  link = {
+    # Enable the link service
+    enable = true;
+
+    # Public domain without https://
+    domain = "www.example.com";
+
+    # Admin username for the web interface (default: "admin")
+    # adminUsername = "admin";
+
+    # Env-file with SECRET_KEY and ADMIN_PASSWORD_HASH (and DATABASE_URL if postgres.enable = false) (default: "/etc/link/env")
+    # environmentFile = "/etc/link/env";
+
+    # Local port the HTTP server listens on (default: 8000)
+    # port = 8000;
+
+    # URL prefix for API routes (default: "/api")
+    # apiPrefix = "/api";
+
+    # Only accept Bearer tokens over HTTPS and mark session cookies as Secure (default: true)
+    # httpsOnly = true;
+
+    # Trust X-Forwarded-* headers from the reverse proxy (default: true)
+    # proxyHeaders = true;
+
+    # Trusted proxy IPs/CIDRs for X-Forwarded-* headers, comma-separated (default: "127.0.0.1")
+    # forwardedAllowIps = "127.0.0.1";
+
+    # Maximum failed admin/token auth attempts before temporary blocking (default: 10)
+    # loginMaxAttempts = 10;
+
+    # Time window in seconds for counting failed auth attempts (default: 900)
+    # loginWindowSeconds = 900;
+
+    # System user that runs the service (default: "link")
+    # serviceUser = "link";
+
+    # Enable the built-in Caddy reverse proxy and open ports 80 and 443 (default: true)
+    # enableCaddy = true;
+
+    postgres = {
+      # Enable the built-in PostgreSQL service (default: true)
+      # enable = true;
+
+      # PostgreSQL database name (default: "link")
+      # databaseName = "link";
+
+      # PostgreSQL database user (default: "link")
+      # databaseUser = "link";
+    };
+  };
+};
+```
 
 ## License
 

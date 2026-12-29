@@ -1,5 +1,5 @@
 {
-  description = "simple self-hosted url shortener";
+  description = "Simple self-hosted url shortener";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -180,72 +180,78 @@
         in
         {
           options.services.link = {
-            enable = lib.mkEnableOption "simple self-hosted url shortener";
+            enable = lib.mkEnableOption "Simple self-hosted url shortener";
 
             domain = lib.mkOption {
               type = lib.types.str;
               example = "example.com";
-              description = "Public domain";
+              description = "Public domain without https://";
             };
 
             adminUsername = lib.mkOption {
               type = lib.types.str;
               default = "admin";
-              description = "Admin username";
+              description = "Admin username for the web interface";
             };
 
             environmentFile = lib.mkOption {
               type = lib.types.path;
               default = "/etc/link/env";
-              description = "Env-file with SECRET_KEY, ADMIN_USERNAME, ADMIN_PASSWORD_HASH (and DATABASE_URL if postgres.enable = false).";
+              description = "Env-file with SECRET_KEY and ADMIN_PASSWORD_HASH (and DATABASE_URL if postgres.enable = false)";
             };
 
             port = lib.mkOption {
               type = lib.types.port;
               default = 8000;
+              description = "Local port the HTTP server listens on";
             };
 
             apiPrefix = lib.mkOption {
               type = lib.types.str;
               default = "/api";
+              description = "URL prefix for API routes";
             };
 
             httpsOnly = lib.mkOption {
               type = lib.types.bool;
               default = true;
+              description = "Only accept Bearer tokens over HTTPS and mark session cookies as Secure";
             };
 
             proxyHeaders = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Trust to X-Forwarded-* (used with reverse proxy).";
+              description = "Trust X-Forwarded-* headers from the reverse proxy";
             };
 
             forwardedAllowIps = lib.mkOption {
               type = lib.types.str;
               default = "127.0.0.1";
+              description = "Trusted proxy IPs/CIDRs for X-Forwarded-* headers, comma-separated";
             };
 
             loginMaxAttempts = lib.mkOption {
               type = lib.types.int;
               default = 10;
+              description = "Maximum failed admin/token auth attempts before temporary blocking";
             };
 
             loginWindowSeconds = lib.mkOption {
               type = lib.types.int;
               default = 900;
+              description = "Time window in seconds for counting failed auth attempts";
             };
 
             serviceUser = lib.mkOption {
               type = lib.types.str;
               default = "link";
-              description = "System user, that runs the service";
+              description = "System user that runs the service";
             };
 
             enableCaddy = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Enable the built-in Caddy reverse proxy";
+              description = "Enable the built-in Caddy reverse proxy and open ports 80 and 443";
             };
 
             postgres = {
@@ -258,13 +264,13 @@
               databaseName = lib.mkOption {
                 type = lib.types.str;
                 default = "link";
-                description = "PostgreSQL database name.";
+                description = "PostgreSQL database name";
               };
 
               databaseUser = lib.mkOption {
                 type = lib.types.str;
                 default = "link";
-                description = "PostgreSQL database user.";
+                description = "PostgreSQL database user";
               };
             };
           };
