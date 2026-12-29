@@ -57,7 +57,6 @@ def cmd_debug() -> None:
     os.environ.setdefault("HTTPS_ONLY", "false")
     os.environ.setdefault("PROXY_HEADERS", "false")
     os.environ.setdefault("SECRET_KEY", "debug-secret-key")
-    os.environ.setdefault("BASE_URL", "http://127.0.0.1:8000")
     os.environ.setdefault("ADMIN_USERNAME", "admin")
     if not is_password_hash_provided:
         os.environ["ADMIN_PASSWORD_HASH"] = security.hash_password("admin")
@@ -69,6 +68,10 @@ def cmd_debug() -> None:
     db.get_sessionmaker.cache_clear()
 
     settings = get_settings()
+
+    if "BASE_URL" not in os.environ:
+        settings.base_url = f"http://127.0.0.1:{settings.port}"
+
     logging.basicConfig(level=settings.log_level.upper())
 
     async def _prepare_db() -> None:
